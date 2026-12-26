@@ -1,0 +1,448 @@
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Morgan Koch — computer science, computational biology</title>
+    <meta
+      name="description"
+      content="Morgan Koch is a computer science student at Penn State Behrend who ships software for clinical research and works in a bioinformatics lab on snail population genetics."
+    />
+    <meta name="theme-color" content="#f2ebd9" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%232c1622'/%3E%3Cg fill='%23e39aa7'%3E%3Ccircle cx='16' cy='7' r='5'/%3E%3Ccircle cx='16' cy='25' r='5'/%3E%3Ccircle cx='7' cy='16' r='5'/%3E%3Ccircle cx='25' cy='16' r='5'/%3E%3C/g%3E%3Ccircle cx='16' cy='16' r='5' fill='%23f0cb35'/%3E%3C/svg%3E"
+    />
+    <script>
+      document.documentElement.className = 'js';
+    </script>
+    <script type="module" src="/src/main.ts"></script>
+  </head>
+  <body>
+    <a class="skip" href="#projects" data-skip>Skip to content</a>
+
+    <!-- ───────────────────────── HOME / MAIN MENU ───────────────────────── -->
+    <main class="screen home is-active" id="home" data-screen="home">
+      <header class="topbar">
+        <span class="topbar__site">moekoch.xyz</span>
+        <p class="topbar__crumbs">
+          <span>CS student</span><i>/</i><span>Computational biology</span><i>/</i><span>Bioinformatics lab</span>
+        </p>
+        <a class="btn btn--ink" href="/resume.pdf">Résumé <span aria-hidden="true">↗</span></a>
+        <a class="btn" href="https://github.com/moekoch" rel="noopener">GitHub <span aria-hidden="true">↗</span></a>
+      </header>
+
+      <div class="home__intro">
+        <p class="datechip" aria-hidden="true">
+          <b data-date>12/26</b>
+          <span><em data-weekday>SAT</em><small>Erie, PA · in the lab</small></span>
+        </p>
+
+        <h1 class="name">
+          <span class="name__first">Morgan</span>
+          <span class="name__last">Koch</span>
+        </h1>
+
+        <p class="tagline">Building between tech <br />and formal science.</p>
+
+        <div class="dialogue" data-dialogue>
+          <span class="dialogue__tag">Morgan</span>
+          <p class="dialogue__text" data-typewriter>
+            I’m a senior computer science student at Penn State Behrend with two roles on campus. At the VAR Lab, I
+            lead the team behind an iOS app used in clinical trials. In the Biology Department, I’m a bioinformatics
+            research assistant working on snail genome assembly.
+          </p>
+          <span class="dialogue__next" aria-hidden="true">▼</span>
+        </div>
+      </div>
+
+      <div class="home__stage">
+        <figure class="stage__plate" aria-hidden="true">
+          <canvas data-specimen="gerbera" data-size="13" data-home-plate></canvas>
+          <figcaption class="stage__caption">
+            <span data-caption-fig>FIG. 00</span>
+            <em data-caption-name>Gerbera jamesonii</em>
+            <span data-caption-note>main menu · move the cursor</span>
+          </figcaption>
+        </figure>
+
+        <nav class="menu" aria-label="Sections" data-menu>
+          <p class="menu__label"><b>Main menu</b> select a section</p>
+          <span class="menu__cursor" aria-hidden="true"></span>
+          <ol>
+            <li>
+              <a href="#projects" data-route="projects" data-specimen="salamander" data-fig="FIG. 01" data-latin="Ambystoma maculatum" data-note="four projects and why they matter"><span>01</span>Projects</a>
+            </li>
+            <li>
+              <a href="#research" data-route="research" data-specimen="shell" data-fig="FIG. 05" data-latin="Viviparidae" data-note="mystery snails, Great Lakes"><span>02</span>Research</a>
+            </li>
+            <li>
+              <a href="#experience" data-route="experience" data-specimen="tree" data-fig="FIG. 06" data-latin="Decision tree" data-note="where I’ve worked"><span>03</span>Experience</a>
+            </li>
+            <li>
+              <a href="#skills" data-route="skills" data-specimen="helix" data-fig="FIG. 07" data-latin="dsDNA" data-note="5′ ATGCGTACCTGA 3′"><span>04</span>Skills</a>
+            </li>
+            <li>
+              <a href="#about" data-route="about" data-specimen="gerbera" data-fig="FIG. 08" data-latin="Gerbera jamesonii" data-note="hi, I’m Morgan"><span>05</span>About</a>
+            </li>
+            <li>
+              <a href="#contact" data-route="contact" data-specimen="computer" data-fig="FIG. 09" data-latin="Terminal, c. 1984" data-note="send me a note"><span>06</span>Contact</a>
+            </li>
+          </ol>
+        </nav>
+      </div>
+    </main>
+
+    <nav class="sbar" aria-label="Section navigation" data-sbar hidden>
+      <a class="sbar__back" href="#" data-route="home"><span aria-hidden="true">←</span> Menu <kbd>Esc</kbd></a>
+      <ol>
+        <li><a href="#projects" data-route="projects"><span>01</span> Projects</a></li>
+        <li><a href="#research" data-route="research"><span>02</span> Research</a></li>
+        <li><a href="#experience" data-route="experience"><span>03</span> Experience</a></li>
+        <li><a href="#skills" data-route="skills"><span>04</span> Skills</a></li>
+        <li><a href="#about" data-route="about"><span>05</span> About</a></li>
+        <li><a href="#contact" data-route="contact"><span>06</span> Contact</a></li>
+      </ol>
+    </nav>
+
+    <!-- ───────────────────────── 01 PROJECTS ───────────────────────── -->
+    <section class="screen" id="projects" data-screen="projects" data-theme="projects" aria-labelledby="t-projects">
+      <div class="sbody">
+        <header class="shead">
+          <p class="eyebrow" data-in>01 / Projects</p>
+          <h2 class="title" id="t-projects" tabindex="-1" data-in><span>Selected</span> <em>work</em></h2>
+          <p class="lede" data-in>Four projects, chosen for where the work ended up: clinical trials, a hackathon win, and biological research.</p>
+        </header>
+
+        <div class="cases">
+          <div class="cases__list" data-in>
+            <div class="cases__tabs" role="tablist" aria-label="Projects" aria-orientation="vertical">
+              <button role="tab" id="tab-0" aria-controls="case-0" data-project="0"><i>Plate I</i><b>Landing Place</b><small>in active clinical trials</small></button>
+              <button role="tab" id="tab-1" aria-controls="case-1" data-project="1"><i>Plate II</i><b>Salamander ID</b><small>machine learning meets biology</small></button>
+              <button role="tab" id="tab-2" aria-controls="case-2" data-project="2"><i>Plate III</i><b>RedScare</b><small>1st place, Open Innovation</small></button>
+              <button role="tab" id="tab-3" aria-controls="case-3" data-project="3" class="is-wip"><i>Plate IV</i><b>Pyro Pipeline</b><small>snail genomics, in progress</small></button>
+            </div>
+            <a class="btn btn--line cases__all" href="https://github.com/moekoch" rel="noopener">View more on GitHub <span aria-hidden="true">↗</span></a>
+          </div>
+
+          <div class="cases__panels" data-in>
+            <article class="case" id="case-0" role="tabpanel" aria-labelledby="tab-0" data-panel>
+              <header>
+                <p class="case__plate">Plate I · 2025 – present</p>
+                <h3>Landing Place</h3>
+                <span class="stamp">~80 participants</span>
+              </header>
+              <p class="case__why"><b>Why it’s here</b>It is in real use: about 80 participants in active clinical trials rely on it.</p>
+              <dl>
+                <div><dt>Problem</dt><dd>A psychology research team’s clinical trial depended on a React Native app that no longer ran.</dd></div>
+                <div><dt>Build</dt><dd>I revived the Expo codebase, led a five-person team, and owned builds, versioning, and releases.</dd></div>
+                <div><dt>Impact</dt><dd>Shipped through TestFlight within one academic year. The research team now uses it to track patient outcomes across the trial.</dd></div>
+              </dl>
+              <ul class="tags"><li>React Native</li><li>Expo</li><li>iOS</li><li>TestFlight</li></ul>
+              <p class="case__foot"><span class="case__repo case__repo--none">Private repository · organization</span></p>
+              <img class="case__shot" src="/shots/landing-place.webp?v=3" alt="Screenshot of the Landing Place app home screen with a mood check-in" loading="lazy" decoding="async" />
+            </article>
+
+            <article class="case" id="case-1" role="tabpanel" aria-labelledby="tab-1" data-panel>
+              <header>
+                <p class="case__plate">Plate II · ongoing</p>
+                <h3>Salamander ID</h3>
+                <span class="stamp">In progress</span>
+              </header>
+              <p class="case__why"><b>Why it’s here</b>It is the bridge between my two fields: machine learning applied to a real biological identification problem.</p>
+              <dl>
+                <div><dt>Problem</dt><dd>Identifying a specimen depends on organized records and consistent labels, which field data rarely has.</dd></div>
+                <div><dt>Build</dt><dd>I’m cleaning specimen datasets and identification records, then testing CNN classification against nearest-neighbor methods.</dd></div>
+                <div><dt>Impact</dt><dd>The comparison is run on real biological data rather than a benchmark set, so the result says which approach a biologist could actually use.</dd></div>
+              </dl>
+              <ul class="tags"><li>Python</li><li>CNN</li><li>k-NN</li><li>Data cleaning</li></ul>
+              <p class="case__foot"><a class="case__repo" href="https://github.com/moekoch/Salamander-ID-System" rel="noopener">Repository <span aria-hidden="true">↗</span></a></p>
+              <img class="case__shot" src="/shots/salamander-id.webp?v=3" alt="Screenshot of the Salamander Match Finder form and capture statistics" loading="lazy" decoding="async" />
+            </article>
+
+            <article class="case" id="case-2" role="tabpanel" aria-labelledby="tab-2" data-panel>
+              <header>
+                <p class="case__plate">Plate III · April 2026</p>
+                <h3>RedScare</h3>
+                <span class="stamp">1st place · Open Innovation</span>
+              </header>
+              <p class="case__why"><b>Why it’s here</b>It won first place in the Open Innovation category of a hackathon.</p>
+              <dl>
+                <div><dt>Problem</dt><dd>People tracking their cycle and symptoms are left to spot the patterns on their own.</dd></div>
+                <div><dt>Build</dt><dd>A women’s health web app with cycle tracking, symptom logging, data visualizations, and AI-powered insights, built with JavaScript, EJS, and Supabase.</dd></div>
+                <div><dt>Impact</dt><dd>A working app finished inside the hackathon, judged first in Open Innovation in April 2026.</dd></div>
+              </dl>
+              <ul class="tags"><li>JavaScript</li><li>EJS</li><li>Supabase</li><li>API</li></ul>
+              <p class="case__foot"><a class="case__repo" href="https://github.com/moekoch/RedScare" rel="noopener">Repository <span aria-hidden="true">↗</span></a></p>
+              <img class="case__shot" src="/shots/redscare.webp?v=3" alt="Screenshot of the RedScare cycle calendar wheel" loading="lazy" decoding="async" />
+            </article>
+
+            <article class="case" id="case-3" role="tabpanel" aria-labelledby="tab-3" data-panel>
+              <header>
+                <p class="case__plate">Plate IV · Dec 2026 – present</p>
+                <h3>Pyro Pipeline</h3>
+                <span class="tape"><b>Work in progress</b></span>
+              </header>
+              <p class="case__why"><b>Why it’s here</b>It is research software: it supports work on snail species not previously reported in the U.S.</p>
+              <dl>
+                <div><dt>Problem</dt><dd>Illumina and PacBio HiFi reads for four mystery snail species have to become assembled genomes before any population genetics can be done.</dd></div>
+                <div><dt>Build</dt><dd>I’m building the pipeline that takes the lab’s sequencing reads toward genome assembly, for the Biology Department at Penn State Behrend.</dd></div>
+                <div><dt>Impact</dt><dd>In progress. It feeds genome assembly for four species, two of them new records for the United States.</dd></div>
+              </dl>
+              <ul class="tags"><li>Illumina</li><li>PacBio HiFi</li><li>Genome assembly</li><li>Bioinformatics</li></ul>
+              <p class="case__foot"><a class="case__repo" href="https://github.com/moekoch/pyro" rel="noopener">Repository <span aria-hidden="true">↗</span></a></p>
+            </article>
+          </div>
+
+          <figure class="plate cases__plate" aria-hidden="true" data-in>
+            <canvas data-specimen="salamander" data-size="10"></canvas>
+            <img class="shot" src="/shots/landing-place.webp?v=3" alt="" loading="lazy" decoding="async" data-shot="0" data-fig="FIG. 02" data-label="Landing Place, home screen" />
+            <img class="shot" src="/shots/salamander-id.webp?v=3" alt="" loading="lazy" decoding="async" data-shot="1" data-fig="FIG. 03" data-label="Salamander ID, match finder" />
+            <img class="shot" src="/shots/redscare.webp?v=3" alt="" loading="lazy" decoding="async" data-shot="2" data-fig="FIG. 04" data-label="RedScare, cycle calendar" />
+            <figcaption><span data-shot-fig>FIG. 01</span><em data-shot-caption>Ambystoma maculatum</em></figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- ───────────────────────── 02 RESEARCH ───────────────────────── -->
+    <section class="screen" id="research" data-screen="research" data-theme="research" aria-labelledby="t-research">
+      <div class="sbody">
+        <header class="shead">
+          <p class="eyebrow" data-in>02 / New role · Dec 2026</p>
+          <h2 class="title" id="t-research" tabindex="-1" data-in><span>Current</span> <em>research</em></h2>
+        </header>
+
+        <div class="research">
+          <article class="sheet" data-in>
+            <p class="sheet__no">Specimen no. 2026-12 <i>/</i> Role</p>
+            <h3>Research Assistant, Bioinformatics</h3>
+            <dl class="sheet__meta">
+              <div><dt>Lab</dt><dd>Penn State Behrend<br />Biology Department</dd></div>
+              <div><dt>Site</dt><dd>Erie, PA</dd></div>
+              <div><dt>Dates</dt><dd>Dec 2026 – Present</dd></div>
+            </dl>
+            <ol class="sheet__notes">
+              <li>I study the population genetics of mystery snails in the Great Lakes region, including two species not previously reported in the U.S. My supervisor is faculty member Adam Simpson, Ph.D.</li>
+              <li>I analyze Illumina and PacBio HiFi sequencing data to support genome assembly for four species.</li>
+            </ol>
+          </article>
+
+          <figure class="plate research__plate" aria-hidden="true" data-in>
+            <canvas data-specimen="shell" data-size="11"></canvas>
+            <figcaption><span>FIG. 05</span><em>Viviparidae · Great Lakes region</em></figcaption>
+          </figure>
+
+          <ul class="counts">
+            <li data-in style="--c: var(--rose)"><b>04</b><span>species</span>in genome assembly</li>
+            <li data-in style="--c: var(--blue)"><b>02</b><span>species</span>not previously reported in the U.S.</li>
+            <li data-in style="--c: var(--paper)"><b>02</b><span>platforms</span>Illumina + PacBio HiFi reads</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- ───────────────────────── 03 EXPERIENCE ───────────────────────── -->
+    <section class="screen" id="experience" data-screen="experience" data-theme="experience" aria-labelledby="t-experience">
+      <div class="sbody">
+        <header class="shead shead--split">
+          <div>
+            <p class="eyebrow" data-in>03 / Experience</p>
+            <h2 class="title" id="t-experience" tabindex="-1" data-in><span>Work</span> <em>experience</em></h2>
+          </div>
+          <aside class="note" data-in>
+            <p class="note__tag">How I work <i>/</i> Between teams</p>
+            <p>A lot of my work happens between groups: psychology researchers, biologists, product teams, engineers. I ask a lot of questions, then turn the answers into specs and software that people actually use.</p>
+          </aside>
+        </header>
+
+        <ol class="route">
+          <li class="stop stop--major" style="--line: var(--rose)" data-in>
+            <p class="stop__when"><span class="status status--on">Current</span>Dec 2026 – Present</p>
+            <div class="stop__card">
+              <h3>Research Assistant, Bioinformatics</h3>
+              <p class="stop__where">Penn State Behrend Biology Department · Erie, PA</p>
+              <ul>
+                <li>Study population genetics of mystery snails in the Great Lakes region, including two species not previously reported in the U.S., supervised by faculty member Adam Simpson, Ph.D.</li>
+                <li>Analyze Illumina and PacBio HiFi sequencing data to support genome assembly for four species.</li>
+              </ul>
+              <p class="stop__tags">Bioinformatics · Genomics · Research</p>
+            </div>
+          </li>
+          <li class="stop stop--major" style="--line: var(--merlot)" data-in>
+            <p class="stop__when"><span class="status status--on">Current</span>Mar 2025 – Present</p>
+            <div class="stop__card">
+              <h3>App Development Manager / Lead Software Engineer</h3>
+              <p class="stop__where">VAR Lab, Penn State Behrend · Erie, PA</p>
+              <ul>
+                <li>Took over a non-functional React Native codebase and got Landing Place into production in one academic year with a five-person team.</li>
+                <li>Owned the release cycle: build automation, versioning, and TestFlight distribution to about 80 participants.</li>
+                <li>Met with psychology researchers to turn study requirements into features and technical specs.</li>
+              </ul>
+              <p class="stop__tags">Leadership · Clinical research · Mobile</p>
+            </div>
+          </li>
+          <li class="stop stop--major" style="--line: var(--spinach)" data-in>
+            <p class="stop__when">May 2026 – Jul 2026</p>
+            <div class="stop__card">
+              <h3>IT Product Management Intern</h3>
+              <p class="stop__where">Members 1st Federal Credit Union · Enola, PA</p>
+              <ul>
+                <li>Wrote technical requirements for AI chat and smart summary features in digital banking.</li>
+                <li>Compared Azure, LlamaIndex, and LangChain architectures for RAG and agent workflows.</li>
+              </ul>
+              <p class="stop__tags">RAG · LLM integration · Requirements</p>
+            </div>
+          </li>
+          <li class="stop stop--major" style="--line: var(--blue)" data-in>
+            <p class="stop__when">May 2025 – Aug 2025</p>
+            <div class="stop__card">
+              <h3>IT Project Management Intern</h3>
+              <p class="stop__where">TE Connectivity · Harrisburg, PA</p>
+              <ul>
+                <li>Wrote stakeholder documentation (CONOPS, BRDs, RASCI) for cross-functional IT projects.</li>
+                <li>Took part in global, multi-region IT coordination and cross-border trade workshops.</li>
+              </ul>
+              <p class="stop__tags">Stakeholders · Documentation</p>
+            </div>
+          </li>
+          <li class="stop" style="--line: var(--ink)" data-in>
+            <p class="stop__when">Apr 2024 – Dec 2025</p>
+            <div class="stop__card">
+              <h3>Student Technician</h3>
+              <p class="stop__where">Penn State Behrend · Erie, PA</p>
+              <p>IT support across labs and offices through ServiceNow; device imaging and hardware repair.</p>
+            </div>
+          </li>
+          <li class="stop" style="--line: var(--ink)" data-in>
+            <p class="stop__when">Jun 2023 – Aug 2024</p>
+            <div class="stop__card">
+              <h3>Information Technology Intern</h3>
+              <p class="stop__where">Big Spring School District · Newville, PA</p>
+              <p>Came back for a second summer: device prep, laptop repair, and hardware organization.</p>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ───────────────────────── 04 SKILLS ───────────────────────── -->
+    <section class="screen" id="skills" data-screen="skills" data-theme="skills" aria-labelledby="t-skills">
+      <div class="sbody">
+        <header class="shead shead--split">
+          <div>
+            <p class="eyebrow" data-in>04 / Skills</p>
+            <h2 class="title" id="t-skills" tabindex="-1" data-in><span>Technical</span> <em>skills</em></h2>
+            <p class="lede" data-in>Grouped by where I’ve used them. Some I use every week; others I picked up for a single project.</p>
+          </div>
+          <figure class="plate skills__plate" aria-hidden="true" data-in>
+            <canvas data-specimen="helix-wide" data-size="10"></canvas>
+            <figcaption><span>FIG. 07</span><em>dsDNA</em></figcaption>
+          </figure>
+        </header>
+
+        <div class="slots">
+          <article class="slot" style="--c: var(--sun)" data-in>
+            <p class="slot__no">Group 01</p>
+            <h3>Programming and Development</h3>
+            <ul class="chips"><li>Java</li><li>Python</li><li>JavaScript</li><li>TypeScript</li><li>C</li><li>C++</li><li>SQL</li></ul>
+            <p class="slot__used"><b>Used in</b> Coursework, shipped apps, and data work</p>
+          </article>
+          <article class="slot" style="--c: var(--paper)" data-in>
+            <p class="slot__no">Group 02</p>
+            <h3>Software Engineering</h3>
+            <ul class="chips"><li>React Native</li><li>Expo</li><li>Next.js</li><li>REST APIs</li><li>Git</li><li>Docker</li><li>Firebase</li><li>Supabase</li></ul>
+            <p class="slot__used"><b>Used in</b> Landing Place, RedScare, and a real-time web app</p>
+          </article>
+          <article class="slot" style="--c: #e3a982" data-in>
+            <p class="slot__no">Group 03</p>
+            <h3>Machine Learning and AI</h3>
+            <ul class="chips"><li>Python-based ML</li><li>CNNs</li><li>Nearest-neighbor methods</li><li>RAG architectures</li><li>LLM integrations</li><li>Model evaluation</li></ul>
+            <p class="slot__used"><b>Used in</b> Salamander ID and AI feature requirements</p>
+          </article>
+          <article class="slot" style="--c: var(--spinach)" data-in>
+            <p class="slot__no">Group 04</p>
+            <h3>Research and Scientific Computing</h3>
+            <ul class="chips"><li>Biological data handling</li><li>Data cleaning</li><li>Validation</li><li>Computational analysis</li><li>Interdisciplinary research</li></ul>
+            <p class="slot__used"><b>Used in</b> The snail genetics lab and specimen records</p>
+          </article>
+          <article class="slot" style="--c: #d98a90" data-in>
+            <p class="slot__no">Group 05</p>
+            <h3>Tools and Platforms</h3>
+            <ul class="chips"><li>GitHub</li><li>Figma</li><li>Microsoft Azure</li><li>ServiceNow</li><li>Adobe Creative Suite</li><li>Blender</li></ul>
+            <p class="slot__used"><b>Used in</b> Team workflows, design, IT support, 3D</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ───────────────────────── 05 ABOUT ───────────────────────── -->
+    <section class="screen" id="about" data-screen="about" data-theme="about" aria-labelledby="t-about">
+      <div class="sbody">
+        <div class="about">
+          <figure class="polaroid" data-in>
+            <span class="polaroid__tab">CS / Bio / MIS</span>
+            <div class="polaroid__frame plate">
+              <img src="/portrait.jpg" alt="Portrait of Morgan Koch" width="640" height="800" loading="lazy" data-portrait />
+              <canvas data-specimen="gerbera" data-size="10"></canvas>
+            </div>
+            <figcaption><span>Erie, PA</span><span>Morgan Koch</span></figcaption>
+          </figure>
+
+          <div class="about__text">
+            <p class="eyebrow" data-in>05 / About</p>
+            <h2 class="title title--plain" id="t-about" tabindex="-1" data-in><em>Hi, I’m Morgan.</em></h2>
+            <p data-in>I’m a senior computer science major at Penn State Behrend, and I’ve picked up minors in Biology and MIS along the way. I graduate in May 2027.</p>
+            <p data-in>I started coding in high school with web development, and found I liked building things from nothing. At Behrend, most of my work has been for people outside computer science, such as psychology researchers and biologists, which taught me to explain technical decisions clearly and to listen for what they actually need. What started with a clinical app for psychology researchers has turned into time in a biology lab, working with sequencing data from snails most people have never heard of.</p>
+            <p data-in>Outside of class I’m VP of ACM and a strategist on the Behrend eSports Marvel Rivals team. I love learning new things, both creative and technical! Lately that’s been TouchDesigner.</p>
+            <p data-in>Longer term, I intend to pursue a PhD in computational biology.</p>
+            <p class="edu" data-in><b>Edu</b> Penn State Behrend <i>·</i> BS CS <i>·</i> May 2027</p>
+          </div>
+
+          <aside class="stats" data-in>
+            <h3>Currently</h3>
+            <p class="stats__sub">December 2026</p>
+            <dl>
+              <div><dt>In the lab</dt><dd>Assembling genomes for four Great Lakes snail species</dd></div>
+              <div><dt>Shipping</dt><dd>Landing Place, an iOS app in active clinical trials</dd></div>
+              <div><dt>Leading</dt><dd>A five-person app team at the VAR Lab, and ACM as vice president</dd></div>
+              <div><dt>Learning</dt><dd>TouchDesigner</dd></div>
+              <div><dt>Next</dt><dd>Graduating May 2027 and open to roles; a PhD in computational biology later on</dd></div>
+            </dl>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- ───────────────────────── 06 CONTACT ───────────────────────── -->
+    <section class="screen" id="contact" data-screen="contact" data-theme="contact" aria-labelledby="t-contact">
+      <div class="sbody">
+        <div class="contact">
+          <div class="card" data-in>
+            <p class="card__top"><span class="eyebrow">06 / Contact</span><span>Contact · Morgan Koch</span></p>
+            <h2 class="card__title" id="t-contact" tabindex="-1"><span>Send</span> <em>me</em> <span>a</span> <span>note.</span></h2>
+            <p class="card__body">I’m looking for roles in software engineering, bioinformatics, computational biology, healthcare technology, and research-focused technical work. If your team works closely with researchers or scientists, I’d especially like to hear about it.</p>
+            <ul class="card__links">
+              <li><a class="btn btn--ink" href="mailto:ekoch.morgan@gmail.com"><b>Email</b> ekoch.morgan@gmail.com <span aria-hidden="true">↗</span></a></li>
+              <li><a class="btn" href="https://linkedin.com/in/moekoch" rel="noopener"><b>LinkedIn</b> /in/moekoch <span aria-hidden="true">↗</span></a></li>
+              <li><a class="btn" href="https://github.com/moekoch" rel="noopener"><b>GitHub</b> /moekoch <span aria-hidden="true">↗</span></a></li>
+              <li><a class="btn" href="/resume.pdf"><b>Résumé</b> PDF <span aria-hidden="true">↗</span></a></li>
+            </ul>
+            <p class="card__foot"><em>Based in Erie, PA. Email is the fastest way to reach me.</em><span class="stamp stamp--tilt">Open to 2027 roles</span></p>
+          </div>
+
+          <figure class="plate contact__plate" aria-hidden="true" data-in>
+            <canvas data-specimen="computer" data-size="10"></canvas>
+            <figcaption><span>FIG. 09</span><em>Terminal, c. 1984</em></figcaption>
+          </figure>
+
+          <p class="colophon" data-in>moekoch.xyz <i>·</i> © 2026 Morgan Koch <i>·</i> 42.13° N, 80.09° W <i>·</i> Erie, PA</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- key hints and the transition wipe -->
+    <p class="hud" data-hud aria-hidden="true" hidden></p>
+    <div class="wipe" data-wipe aria-hidden="true"><span></span><span></span><span></span></div>
+  </body>
+</html>
