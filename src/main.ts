@@ -68,6 +68,7 @@ function placeCursor() {
   menuCursor.style.setProperty('--x', `${li.offsetLeft}px`);
   menuCursor.style.setProperty('--y', `${li.offsetTop}px`);
   menuCursor.style.setProperty('--h', `${li.offsetHeight}px`);
+  menuCursor.style.setProperty('--w', `${a.offsetWidth}px`);
 }
 
 function select(i: number, focus = false) {

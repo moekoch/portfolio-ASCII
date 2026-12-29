@@ -194,7 +194,7 @@ kbd {
 
 .topbar { grid-area: 1 / 1 / 2 / -1; position: relative; z-index: 3; display: flex; align-items: center; gap: 0.4rem; padding: 1rem var(--pad); font: 500 var(--small)/1 var(--sans); }
 .topbar__site { margin-right: auto; }
-.topbar a { padding: 0.8em 1.1em; border-radius: 2em; background: rgb(8 32 30 / 0.78); text-decoration: none; transition: background-color 0.15s, color 0.15s; }
+.topbar a { display: inline-flex; align-items: center; padding: 0.8em 1.1em; border-radius: 2em; background: rgb(8 32 30 / 0.78); text-decoration: none; transition: background-color 0.15s, color 0.15s; }
 .topbar a:hover { background: var(--amber); color: var(--night); }
 
 .home__intro { grid-area: 2 / 1; position: relative; z-index: 2; display: flex; flex-direction: column; justify-content: center; gap: clamp(1rem, 2.6vh, 1.7rem); padding: 0 0 4.5rem var(--pad); }
@@ -258,11 +258,12 @@ kbd {
 .menu a.is-selected { color: var(--night); transform: translateX(0.35em) scale(1.06) rotate(-1.5deg); }
 .menu a.is-selected span { color: var(--night); }
 .menu a:focus-visible { outline: none; text-decoration: underline; text-decoration-thickness: 0.06em; text-underline-offset: 0.08em; }
+@media (hover: none) { .menu a:focus-visible { text-decoration: none; } } /* on touch the highlight is enough */
 .menu__cursor {
   position: absolute;
   left: -0.9rem;
   top: 0;
-  width: clamp(16.5rem, 24vw, 23rem);
+  width: max(clamp(16.5rem, 24vw, 23rem), var(--w, 0px) * 1.03 + 3.4rem); /* always past the end of the word */
   height: var(--h, 3rem);
   background: var(--amber);
   box-shadow: 0.45rem 0.45rem 0 var(--shade);
@@ -541,8 +542,9 @@ kbd {
   .home__eye { top: 11rem; right: -24vw; width: 46vw; translate: none; }
   .home__menu { order: 2; padding: 2rem 0 0 var(--pad); }
   .menu li { padding-block: 0.3rem; }
-  .menu li:nth-child(n) { margin-left: 0; }
+  .menu li:nth-child(n) { margin-left: -1.4rem; } /* room for the longest highlight */
   .menu a { font-size: clamp(2.3rem, 11.5vw, 3.4rem); }
+  .menu__cursor { width: max(16.5rem, var(--w, 0px) * 1.03 + 2.9rem); }
   .menu__caption { display: none; }
   .dialogue { order: 3; max-width: 34rem; margin: 2.4rem var(--pad) 2.2rem; }
 
