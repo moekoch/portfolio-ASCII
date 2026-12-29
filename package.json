@@ -10,7 +10,7 @@
   },
   "devDependencies": {
     "@fontsource-variable/archivo": "^6.0.0",
-    "@fontsource-variable/fraunces": "^6.0.0",
+    "@fontsource-variable/fraunces": "^6.0.2",
     "@fontsource/ibm-plex-mono": "^6.0.0",
     "typescript": "^7.1.2",
     "vite": "^8.4.6"

@@ -24,19 +24,23 @@ export interface Specimen {
   fn: SampleFn;
 }
 
+/* sampled from the same stone as the backdrop (agate.ts) */
 const C = {
-  pink: '#f0a3b4',
-  gold: '#f2d24b',
-  spinach: '#9aa657',
-  blue: '#9dbce0',
-  ember: '#e8875f',
-  cream: '#f5ecdf',
-  violet: '#b79ad6',
+  bone: '#f3e6cb',
+  amber: '#f0a835',
+  ember: '#ee6a35',
+  rose: '#c9565f',
+  olive: '#a8ad5a',
+  verdigris: '#7fb8a0',
+  sky: '#8fb4dc',
 };
-const DIM = '#6e4756';
+const DIM = '#8a4a50';
 
 const RAMP = ' .·:-=+*x%#@';
 const SCRAMBLE = '+=x*/<>01ATGC';
+
+/** half a character cell in plate units, so thin lines always land on exactly one row or column */
+const half = { x: 0.03, y: 0.05 };
 
 const clamp = (v: number, a = 0, b = 1) => (v < a ? a : v > b ? b : v);
 
@@ -102,13 +106,59 @@ function flower(o: FlowerOpts): SampleFn {
   };
 }
 
+/** petals of a moth orchid: angle, length, half-width, and where the widest point sits */
+const ORCHID: [number, number, number, number][] = [
+  [-1.571, 0.9, 0.25, 0.6],
+  [0.98, 0.94, 0.25, 0.6],
+  [2.16, 0.94, 0.25, 0.6],
+  [-0.32, 0.96, 0.47, 0.62],
+  [-2.82, 0.96, 0.47, 0.62],
+];
+
+const orchid: SampleFn = (x, y, t, lx, ly, s) => {
+  const px = x - lx * 0.05;
+  const py = y + 0.02 - ly * 0.05;
+  const sway = 0.03 * Math.sin(t * 0.6) + lx * 0.06;
+
+  // the column and lip, in front of everything
+  if (Math.hypot(px, py + 0.03) < 0.07) {
+    s.d = 0.95;
+    s.c = 2;
+    return;
+  }
+  const lip = 0.15 * Math.sin(clamp((py - 0.02) / 0.34) * Math.PI) + 0.02;
+  if (py > 0.02 && py < 0.36 && Math.abs(px - sway * 0.4) < lip) {
+    s.d = 0.6 + 0.35 * Math.sin(py * 60);
+    s.c = 3;
+    return;
+  }
+
+  // broad side petals first, narrow ones behind them
+  for (let i = ORCHID.length - 1; i >= 0; i--) {
+    const [ang, len, half, belly] = ORCHID[i];
+    const a = ang + sway * (i < 3 ? 1 : -0.6);
+    const u = (px * Math.cos(a) + py * Math.sin(a)) / len;
+    if (u <= 0 || u >= 1) continue;
+    const across = -px * Math.sin(a) + py * Math.cos(a);
+    const swell = u < belly ? Math.sin((u / belly) * 1.571) : Math.sqrt(1 - ((u - belly) / (1 - belly)) ** 2);
+    const w = half * swell;
+    const e = Math.abs(across) / w;
+    if (e >= 1) continue;
+    // veins fan out from the throat
+    const vein = Math.abs(Math.sin((across / w) * (i < 3 ? 3.2 : 5.2)));
+    const rim = e > 0.9 || u > 0.95;
+    s.c = rim || vein < 0.26 || u < 0.2 ? 1 : 0;
+    s.d = rim ? 0.92 : vein < 0.26 ? 0.7 : clamp(0.16 + 0.34 * u);
+    return;
+  }
+};
+
 function segDist(px: number, py: number, ax: number, ay: number, bx: number, by: number) {
   const vx = bx - ax;
   const vy = by - ay;
   const h = clamp(((px - ax) * vx + (py - ay) * vy) / (vx * vx + vy * vy));
   return Math.hypot(px - ax - vx * h, py - ay - vy * h);
 }
-
 
 /** spotted salamander seen from above, walking in place */
 const salamander: SampleFn = (x0, y, t, lx, _ly, s) => {
@@ -206,8 +256,9 @@ const DTREE = (() => {
 })();
 
 const decisionTree: SampleFn = (x0, y0, t, _lx, ly, s) => {
-  // drawn a little small and left of centre so it clears the menu
-  const x = (x0 + 0.12) * 1.3;
+  const x = x0 * 1.2;
+  const hx = half.x * 1.2;
+  const hy = half.y * 1.2;
   const y = y0 * 1.2 - ly * 0.06 * (x + 0.8);
   for (let i = 0; i < DTREE.leaves.length; i++) {
     const [px, py, cls] = DTREE.leaves[i];
@@ -225,15 +276,15 @@ const decisionTree: SampleFn = (x0, y0, t, _lx, ly, s) => {
     }
   }
   for (const [vx, ya, yb] of DTREE.v) {
-    if (Math.abs(x - vx) < 0.015 && y >= ya - 0.028 && y <= yb + 0.028) {
+    if (x - vx >= -hx && x - vx < hx && y >= ya - hy && y <= yb + hy) {
       s.d = 0.6;
       s.c = 0;
-      s.ch = Math.abs(y - ya) < 0.03 || Math.abs(y - yb) < 0.03 ? '+' : '|';
+      s.ch = Math.abs(y - ya) < hy || Math.abs(y - yb) < hy ? '+' : '|';
       return;
     }
   }
-  for (const [hy, xa, xb] of DTREE.h) {
-    if (Math.abs(y - hy) < 0.033 && x >= xa && x <= xb) {
+  for (const [ry, xa, xb] of DTREE.h) {
+    if (y - ry >= -hy && y - ry < hy && x >= xa && x <= xb) {
       s.d = 0.6;
       s.c = 0;
       s.ch = '-';
@@ -322,14 +373,12 @@ const shell: SampleFn = (x, y, t, lx, ly, s) => {
 const BASES = 'ATGC';
 const PAIRS = 'TACG';
 
-const helix = (sideways: boolean): SampleFn => (x0, y0, t, lx, _ly, s) => {
-  const x = sideways ? y0 : x0;
-  const y = sideways ? x0 : y0;
-  if (!sideways && Math.abs(y) > 0.94) return;
-  const amp = sideways ? 0.74 : 0.36;
-  const thick = sideways ? 0.11 : 0.05;
-  const pitch = sideways ? 5 : 9;
-  const ph = y * (sideways ? 2.6 : 4.6) + t * 1.1 + lx * 1.5;
+const helix: SampleFn = (x, y, t, lx, _ly, s) => {
+  if (Math.abs(y) > 0.94) return;
+  const amp = 0.36;
+  const thick = 0.05;
+  const pitch = 9;
+  const ph = y * 4.6 + t * 1.1 + lx * 1.5;
   const xa = amp * Math.sin(ph);
   const za = Math.cos(ph);
   const xb = -xa;
@@ -363,17 +412,131 @@ const helix = (sideways: boolean): SampleFn => (x0, y0, t, lx, _ly, s) => {
   }
 };
 
+/** an iced donut turning on its axis, for Blender: a torus found by stepping a ray through each cell */
+const donut: SampleFn = (x, y, t, lx, ly, s) => {
+  const R = 0.62;
+  const r = 0.27;
+  if (Math.hypot(x, y) > R + r + 0.02) return;
+  const tilt = 0.95 + 0.14 * Math.sin(t * 0.6) + ly * 0.25;
+  const ct = Math.cos(tilt);
+  const st = Math.sin(tilt);
+  const roll = 0.12 * Math.sin(t * 0.45) + lx * 0.2;
+  const x1 = x * Math.cos(roll) + y * Math.sin(roll);
+  const y1 = -y * Math.cos(roll) + x * Math.sin(roll);
+  for (let i = 0, z = 1.1; i < 22 && z > -1.1; i++) {
+    // turn the view so that v is the donut's own up axis
+    const v = y1 * ct + z * st;
+    const w = -y1 * st + z * ct;
+    const ring = Math.hypot(x1, w);
+    const q = ring - R;
+    const dist = Math.hypot(q, v) - r;
+    if (dist > 0.012) {
+      z -= dist;
+      continue;
+    }
+    const around = Math.atan2(w, x1) + t * 0.55;
+    const over = Math.atan2(v, q);
+    // surface direction, lit from the upper left and the front
+    const nx = (Math.cos(over) * x1) / ring;
+    const nv = Math.sin(over);
+    const nw = (Math.cos(over) * w) / ring;
+    const ny = nv * ct - nw * st;
+    const nz = nv * st + nw * ct;
+    const light = clamp(-nx * 0.45 + ny * 0.6 + nz * 0.62);
+    const iced = v > 0.03 + 0.055 * Math.sin(around * 7) + 0.03 * Math.sin(around * 11 + 1);
+    s.d = 0.3 + 0.62 * light;
+    s.c = iced ? 1 : 0;
+    if (iced) {
+      const a = Math.floor(around * 5.5);
+      const b = Math.floor(over * 3.2);
+      const h = Math.abs(Math.sin(a * 12.9898 + b * 78.233) * 43758.5453) % 1;
+      const fa = around * 5.5 - a - 0.5;
+      const fb = over * 3.2 - b - 0.5;
+      if (h > 0.68 && Math.abs(fa) < 0.3 && Math.abs(fb) < 0.22) {
+        s.d = 1;
+        s.c = 2 + (Math.floor(h * 97) % 3);
+      }
+    }
+    return;
+  }
+};
+
+/** a game controller whose sticks wander and whose buttons get pressed in turn */
+const gamepad: SampleFn = (x0, y0, t, lx, ly, s) => {
+  const a = 0.05 * Math.sin(t * 0.8) + lx * 0.08;
+  const px = x0 * 0.98;
+  const py = y0 * 0.98 + 0.03 * Math.sin(t * 1.1);
+  const x = px * Math.cos(a) + py * Math.sin(a);
+  const y = py * Math.cos(a) - px * Math.sin(a);
+  const ax = Math.abs(x);
+
+  // body: a rounded bar with a grip sloping out of each end
+  const bx = Math.max(ax - 0.5, 0);
+  const by = Math.max(Math.abs(y + 0.1) - 0.14, 0);
+  const bar = Math.hypot(bx, by) - 0.25;
+  const k = clamp(((ax - 0.6) * 0.14 + (y + 0.05) * 0.46) / (0.14 * 0.14 + 0.46 * 0.46));
+  const grip = Math.hypot(ax - 0.6 - 0.14 * k, y + 0.05 - 0.46 * k) - (0.27 - 0.1 * k);
+  const m = clamp(0.5 + (0.5 * (grip - bar)) / 0.12);
+  const body = grip + (bar - grip) * m - 0.12 * m * (1 - m);
+  if (body > 0) {
+    if (ax > 0.4 && ax < 0.72 && y < -0.36 && body < 0.06) {
+      s.d = 0.6;
+      s.c = 1;
+    }
+    return;
+  }
+
+  const dx = x + 0.52;
+  const dy = y + 0.16;
+  if ((Math.abs(dx) < 0.055 && Math.abs(dy) < 0.16) || (Math.abs(dy) < 0.05 && Math.abs(dx) < 0.16)) {
+    s.d = 0.95;
+    s.c = 0;
+    return;
+  }
+  const on = Math.floor(t * 1.6) % 4;
+  for (let i = 0; i < 4; i++) {
+    const ux = x - 0.52 - [0, 0.13, 0, -0.13][i];
+    const uy = y + 0.16 - [-0.13, 0, 0.13, 0][i];
+    if (Math.hypot(ux, uy) < 0.062) {
+      s.d = 1;
+      s.c = i === on ? 0 : 2 + i;
+      s.ch = i === on ? '@' : 'o';
+      return;
+    }
+  }
+  for (const side of [-1, 1]) {
+    const ux = x - side * 0.24;
+    const uy = y - 0.09;
+    const away = Math.hypot(ux, uy);
+    if (away < 0.15) {
+      const near = Math.hypot(ux - 0.05 * Math.sin(t * 1.3 + side) - lx * 0.04, uy - 0.05 * Math.cos(t * 1.7 + side) - ly * 0.04);
+      s.d = near < 0.085 ? 0.95 : away > 0.11 ? 0.7 : 0.08;
+      s.c = near < 0.085 ? 0 : 1;
+      return;
+    }
+  }
+  if (ax < 0.13 && Math.abs(y + 0.24) < 0.04) {
+    s.d = 0.7;
+    s.c = 0;
+    return;
+  }
+  s.d = body > -0.05 ? 0.9 : 0.24;
+  s.c = 1;
+};
+
 export const SPECIMENS: Record<string, Specimen> = {
+  orchid: { palette: [C.amber, C.ember, C.bone, C.rose], fn: orchid },
   gerbera: {
-    palette: [C.pink, C.gold, C.spinach],
+    palette: [C.amber, C.ember, C.olive],
     fn: flower({ petals: 18, sharp: 1.1, inner: 0.2, radius: 0.74, disk: 0.16, layers: 2 }),
   },
-  salamander: { palette: [C.ember, C.gold, C.cream], fn: salamander },
-  shell: { palette: [C.blue, C.cream], fn: shell },
-  tree: { palette: [C.spinach, C.pink, C.blue, C.gold], fn: decisionTree },
-  helix: { palette: [C.gold, C.blue, C.cream], fn: helix(false) },
-  'helix-wide': { palette: [C.gold, C.blue, C.cream], fn: helix(true) },
-  computer: { palette: [C.pink, C.ember, C.gold, C.spinach, C.blue, C.violet, C.cream], fn: computer },
+  salamander: { palette: [C.verdigris, C.amber, C.bone], fn: salamander },
+  shell: { palette: [C.amber, C.bone], fn: shell },
+  tree: { palette: [C.bone, C.verdigris, C.amber, C.ember], fn: decisionTree },
+  helix: { palette: [C.amber, C.verdigris, C.bone], fn: helix },
+  computer: { palette: [C.rose, C.ember, C.amber, C.olive, C.verdigris, C.sky, C.bone], fn: computer },
+  donut: { palette: [C.amber, '#f58f86', C.bone, C.sky, '#d8e07a'], fn: donut },
+  gamepad: { palette: [C.bone, C.sky, C.amber, '#f58f86', '#d8e07a', C.verdigris], fn: gamepad },
 };
 
 /* ───────────── plate renderer ───────────── */
@@ -410,6 +573,7 @@ export class Plate {
   private ptr = { x: 0, y: 0, tx: 0, ty: 0, on: 0, ton: 0 };
   private s: Sample = { d: 0, c: 0, ch: '' };
   private ro: ResizeObserver;
+  private inView = true;
 
   constructor(
     private canvas: HTMLCanvasElement,
@@ -420,6 +584,7 @@ export class Plate {
     this.cur = SPECIMENS[canvas.dataset.specimen ?? 'gerbera'] ?? SPECIMENS.gerbera;
     this.ro = new ResizeObserver(() => this.layout());
     this.ro.observe(canvas);
+    new IntersectionObserver(([e]) => (this.inView = e.isIntersecting)).observe(canvas);
     this.layout();
   }
 
@@ -439,6 +604,21 @@ export class Plate {
   bloom() {
     this.prev = null;
     this.swapAt = performance.now();
+  }
+
+  setStill(still: boolean) {
+    const live = this.running;
+    this.stop();
+    this.still = still;
+    this.prev = null;
+    this.swapAt = -1;
+    if (live || !still) this.start();
+    if (still) this.draw(0);
+  }
+
+  /** measure again, once the canvas font has arrived */
+  refresh() {
+    this.layout();
   }
 
   start() {
@@ -474,7 +654,7 @@ export class Plate {
   private tick = (now: number) => {
     if (!this.running) return;
     this.raf = requestAnimationFrame(this.tick);
-    if (document.hidden || now - this.last < FRAME_MS) return;
+    if (document.hidden || !this.inView || now - this.last < FRAME_MS) return;
     this.last = now;
     this.draw(now);
   };
@@ -534,6 +714,8 @@ export class Plate {
       }
     }
     const swapping = p < 1;
+    half.x = cw / unit / 2;
+    half.y = ch / unit / 2;
     const curN = this.cur.palette.length;
     const dimIdx = MAXC * 2 + 1;
     const scrIdx = MAXC * 2;

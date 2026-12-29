@@ -1,16 +1,27 @@
-import '@fontsource-variable/archivo/wdth.css';
-import '@fontsource-variable/fraunces/wght.css';
-import '@fontsource-variable/fraunces/wght-italic.css';
-import '@fontsource/ibm-plex-mono/400.css';
-import '@fontsource/ibm-plex-mono/500.css';
-import './styles.css';
 import { Plate } from './ascii';
+import { Agate, type Slice } from './agate';
 
 const SECTIONS = ['projects', 'research', 'experience', 'skills', 'about', 'contact'] as const;
 type Section = (typeof SECTIONS)[number];
 type Route = 'home' | Section;
 
-const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+/* visitors can pause motion and turn single-key shortcuts off; both are remembered */
+const saved = (key: string) => {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+};
+const remember = (key: string, value: string) => {
+  try {
+    localStorage.setItem(key, value);
+  } catch {
+    /* private window: it just won't be remembered */
+  }
+};
+let calm = saved('motion') ? saved('motion') === 'off' : matchMedia('(prefers-reduced-motion: reduce)').matches;
+let shortcuts = saved('shortcuts') !== 'off';
 const $ = <T extends HTMLElement>(sel: string, root: ParentNode = document) => root.querySelector<T>(sel)!;
 const $$ = <T extends HTMLElement>(sel: string, root: ParentNode = document) => [...root.querySelectorAll<T>(sel)];
 
@@ -22,6 +33,9 @@ const wipeBars = $$('[data-wipe] span');
 const menu = $('[data-menu]');
 const menuLinks = $$<HTMLAnchorElement>('a[data-route]', menu);
 const menuCursor = $('.menu__cursor', menu);
+
+const stoneHost = $('[data-stone]');
+const stone = new Agate(stoneHost, $<HTMLCanvasElement>('canvas', stoneHost), calm);
 
 let current: Route = 'home';
 let pending: Route | null = null;
@@ -35,7 +49,7 @@ const plates = new Map<HTMLCanvasElement, Plate>();
 const platesIn = (screen: HTMLElement) =>
   $$<HTMLCanvasElement>('canvas[data-specimen]', screen).map((c) => {
     let p = plates.get(c);
-    if (!p) plates.set(c, (p = new Plate(c, reduce)));
+    if (!p) plates.set(c, (p = new Plate(c, calm)));
     return p;
   });
 const homePlate = () => platesIn(screens.get('home')!)[0];
@@ -43,7 +57,6 @@ const homePlate = () => platesIn(screens.get('home')!)[0];
 /* ───────────── main menu ───────────── */
 
 const caption = {
-  fig: $('[data-caption-fig]'),
   name: $('[data-caption-name]'),
   note: $('[data-caption-note]'),
 };
@@ -52,6 +65,7 @@ function placeCursor() {
   const a = menuLinks[selected];
   if (!a) return;
   const li = a.parentElement!;
+  menuCursor.style.setProperty('--x', `${li.offsetLeft}px`);
   menuCursor.style.setProperty('--y', `${li.offsetTop}px`);
   menuCursor.style.setProperty('--h', `${li.offsetHeight}px`);
 }
@@ -67,7 +81,7 @@ function select(i: number, focus = false) {
   placeCursor();
   const a = menuLinks[i];
   homePlate().set(a.dataset.specimen!);
-  caption.fig.textContent = a.dataset.fig!;
+  stone.stir(a.dataset.route as Slice);
   caption.name.textContent = a.dataset.latin!;
   caption.note.textContent = a.dataset.note!;
 }
@@ -82,6 +96,7 @@ addEventListener('resize', placeCursor);
 
 const tabs = $$<HTMLButtonElement>('[data-project]');
 const panels = $$('[data-panel]');
+const projectEye = $('.cases__eye');
 
 function selectProject(i: number, focus = false) {
   const n = tabs.length;
@@ -92,6 +107,9 @@ function selectProject(i: number, focus = false) {
     t.tabIndex = on ? 0 : -1;
     panels[k].hidden = !on;
   });
+  // the eye shows the project's screenshot, or its specimen when there isn't one
+  if ($(`.shot[data-shot="${project}"]`, projectEye)) projectEye.dataset.shot = String(project);
+  else delete projectEye.dataset.shot;
   if (focus) tabs[project].focus({ preventScroll: true });
 }
 tabs.forEach((t, i) => {
@@ -100,38 +118,11 @@ tabs.forEach((t, i) => {
 });
 selectProject(0);
 
-// sample screenshot over the specimen plate while a project is hovered or focused
-const shotPlate = $<HTMLElement>('.cases__plate');
-const shotCaption = $<HTMLElement>('[data-shot-caption]');
-const shotDefault = shotCaption?.textContent ?? '';
-const shotFig = $<HTMLElement>('[data-shot-fig]');
-const shotFigDefault = shotFig?.textContent ?? '';
-function showShot(i: number | null) {
-  if (!shotPlate || !shotCaption) return;
-  const img = i === null ? null : shotPlate.querySelector<HTMLElement>(`.shot[data-shot="${i}"]`);
-  if (img) shotPlate.dataset.shot = String(i);
-  else delete shotPlate.dataset.shot;
-  shotCaption.textContent = img?.dataset.label ?? shotDefault;
-  if (shotFig) shotFig.textContent = img?.dataset.fig ?? shotFigDefault;
-}
-tabs.forEach((t, i) => {
-  t.addEventListener('pointerenter', (e) => e.pointerType !== 'touch' && showShot(i));
-  t.addEventListener('pointerleave', () => showShot(null));
-  t.addEventListener('focus', () => showShot(i));
-  t.addEventListener('blur', () => showShot(null));
-});
-
 /* ───────────── routing and transitions ───────────── */
 
 const routeFromHash = (): Route => {
   const h = location.hash.slice(1) as Section;
   return SECTIONS.includes(h) ? h : 'home';
-};
-
-const HINTS: Record<string, string> = {
-  home: '<kbd>↑</kbd><kbd>↓</kbd> Select <kbd>Enter</kbd> Open <kbd>1</kbd>–<kbd>6</kbd> Jump',
-  projects: '<kbd>↑</kbd><kbd>↓</kbd> Project <kbd>←</kbd><kbd>→</kbd> Section <kbd>Esc</kbd> Menu',
-  section: '<kbd>←</kbd><kbd>→</kbd> Section <kbd>Esc</kbd> Menu',
 };
 
 function swap(to: Route, from: Route) {
@@ -149,13 +140,13 @@ function swap(to: Route, from: Route) {
   });
 
   root.dataset.route = to;
+  stone.moveTo(el.querySelector<HTMLElement>('[data-eye]'), to, to === 'home');
   sbar.hidden = to === 'home';
-  sbar.dataset.theme = to;
   $$<HTMLAnchorElement>('ol a', sbar).forEach((a) =>
     a.dataset.route === to ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'),
   );
   sbar.querySelector('[aria-current]')?.scrollIntoView({ inline: 'center', block: 'nearest' });
-  hud.innerHTML = HINTS[to] ?? HINTS.section;
+  hud.hidden = to !== 'home';
   document.title =
     to === 'home' ? 'Morgan Koch — computer science, computational biology' : `${to[0].toUpperCase()}${to.slice(1)} — Morgan Koch`;
 
@@ -176,14 +167,12 @@ async function show(to: Route) {
   const from = current;
   current = to;
 
-  if (reduce) {
+  if (calm) {
     swap(to, from);
     return;
   }
 
   busy = true;
-  const cs = getComputedStyle(screens.get(to)!);
-  wipeBars[2].style.background = cs.getPropertyValue('--bg').trim() || cs.backgroundColor;
   const back = to === 'home';
   const a = back ? '120%' : '-120%';
   const b = back ? '-120%' : '120%';
@@ -234,12 +223,68 @@ $('[data-skip]').addEventListener('click', (e) => {
   else $('[tabindex="-1"]', screens.get(current)!).focus();
 });
 
+/* ───────────── About: triangle down to the art ───────────── */
+
+$('[data-cue]').addEventListener('click', () => {
+  const more = $('[data-more]');
+  more.scrollIntoView({ behavior: calm ? 'auto' : 'smooth' });
+  $('[tabindex="-1"]', more).focus({ preventScroll: true });
+});
+
+// the panels slam in the first time they come into view
+const trio = $('[data-more]');
+new IntersectionObserver(([e], io) => {
+  if (!e.isIntersecting) return;
+  trio.classList.add('is-seen');
+  io.disconnect();
+}, { threshold: 0.12 }).observe(trio);
+
+/* ───────────── drawings ───────────── */
+
+const viewer = $<HTMLDialogElement>('[data-viewer]');
+const viewerImg = $<HTMLImageElement>('[data-viewer-img]');
+const drawings = $$<HTMLAnchorElement>('[data-art]');
+let drawing = 0;
+
+function showDrawing(i: number) {
+  drawing = (i + drawings.length) % drawings.length;
+  const a = drawings[drawing];
+  viewerImg.removeAttribute('src'); // never show the last drawing under the next one's description
+  viewerImg.width = Number(a.dataset.w);
+  viewerImg.height = Number(a.dataset.h);
+  viewerImg.alt = $<HTMLImageElement>('img', a).alt;
+  viewerImg.src = a.href;
+  $('[data-viewer-count]').textContent = `${drawing + 1} of ${drawings.length}`;
+}
+
+drawings.forEach((a, i) =>
+  a.addEventListener('click', (e) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+    e.preventDefault();
+    showDrawing(i);
+    viewer.showModal();
+  }),
+);
+$$('[data-viewer-step]').forEach((b) => b.addEventListener('click', () => showDrawing(drawing + Number(b.dataset.viewerStep))));
+$('[data-viewer-close]').addEventListener('click', () => viewer.close());
+viewer.addEventListener('click', (e) => e.target === viewer && viewer.close());
+addEventListener('popstate', () => viewer.close());
+
 /* ───────────── keyboard ───────────── */
 
 addEventListener('keydown', (e) => {
   if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if (viewer.open) {
+    // Esc closes it natively
+    if (e.key === 'ArrowRight') showDrawing(drawing + 1);
+    else if (e.key === 'ArrowLeft') showDrawing(drawing - 1);
+    return;
+  }
   const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
   const onControl = (e.target as Element).closest?.('a, button') != null;
+
+  // everything has an arrow, Enter or Esc equivalent, so letters and digits can be switched off
+  if (!shortcuts && k.length === 1) return;
 
   if (k >= '1' && k <= '6') {
     navigate(SECTIONS[Number(k) - 1]);
@@ -266,11 +311,38 @@ addEventListener('keydown', (e) => {
   e.preventDefault();
 });
 
+/* ───────────── settings ───────────── */
+
+const motionButton = $<HTMLButtonElement>('[data-motion]');
+const shortcutButton = $<HTMLButtonElement>('[data-shortcuts]');
+
+function showSettings() {
+  root.classList.toggle('calm', calm);
+  root.classList.toggle('no-shortcuts', !shortcuts);
+  $('span', motionButton).textContent = calm ? 'Play motion' : 'Pause motion';
+  $('span', shortcutButton).textContent = shortcuts ? 'Turn off key shortcuts' : 'Turn on key shortcuts';
+}
+showSettings();
+
+motionButton.addEventListener('click', () => {
+  calm = !calm;
+  remember('motion', calm ? 'off' : 'on');
+  showSettings();
+  stone.setStill(calm);
+  plates.forEach((p) => p.setStill(calm));
+  platesIn(screens.get(current)!).forEach((p) => p.start());
+});
+shortcutButton.addEventListener('click', () => {
+  shortcuts = !shortcuts;
+  remember('shortcuts', shortcuts ? 'on' : 'off');
+  showSettings();
+});
+
 /* ───────────── small touches ───────────── */
 
 function typewriter(el: HTMLElement) {
   const full = el.textContent!.replace(/\s+/g, ' ').trim();
-  if (reduce) return;
+  if (calm) return;
   const ghost = document.createElement('span');
   ghost.className = 'tw__ghost';
   ghost.textContent = full;
@@ -278,13 +350,13 @@ function typewriter(el: HTMLElement) {
   live.className = 'tw__live';
   live.setAttribute('aria-hidden', 'true');
   el.replaceChildren(ghost, live);
-  el.setAttribute('aria-label', full);
 
   const box = el.closest<HTMLElement>('[data-dialogue]')!;
   let n = 0;
   let timer = 0;
   const finish = () => {
     clearInterval(timer);
+    clearTimeout(wait);
     live.textContent = full;
     box.classList.add('is-done');
   };
@@ -295,14 +367,15 @@ function typewriter(el: HTMLElement) {
       if (n >= full.length) finish();
     }, 26);
   };
-  setTimeout(begin, 650);
+  const wait = window.setTimeout(begin, 650);
   box.addEventListener('click', finish, { once: true });
 }
 
 function dateChip() {
   const now = new Date();
-  $('[data-date]').textContent = `${now.getMonth() + 1}/${now.getDate()}`;
-  $('[data-weekday]').textContent = now.toLocaleDateString('en-US', { weekday: 'short' }).toUpperCase();
+  $('[data-month]').textContent = `${now.getMonth() + 1}`;
+  $('[data-day]').textContent = `${now.getDate()}`;
+  $('[data-weekday]').textContent = now.toLocaleDateString('en-US', { weekday: 'long' });
 }
 
 /** stagger index for entrance animations */
@@ -310,29 +383,25 @@ screens.forEach((el) => $$('[data-in]', el).forEach((n, i) => n.style.setPropert
 
 const portrait = document.querySelector<HTMLImageElement>('[data-portrait]');
 if (portrait) {
-  const missing = () => portrait.closest('.polaroid')?.classList.add('no-photo');
+  const missing = () => portrait.closest('.about__eye')?.classList.add('no-photo');
   // lazy images report complete with no size before they load, so only trust the error event
   portrait.addEventListener('error', missing);
 }
 
 /* ───────────── boot ───────────── */
 
-async function boot() {
+function boot() {
   dateChip();
-  hud.hidden = false;
   typewriter($('[data-typewriter]'));
-
-  // the canvas font must be ready before the first plate is measured
-  await Promise.race([
-    document.fonts.load('500 13px "IBM Plex Mono"'),
-    new Promise((r) => setTimeout(r, 1200)),
-  ]);
 
   const first = routeFromHash();
   current = first;
   swap(first, first);
   if (first === 'home') homePlate().bloom();
   root.classList.add('is-ready');
+
+  // show the page first, then redraw the specimens once their font arrives
+  document.fonts.load('500 13px "IBM Plex Mono"').then(() => plates.forEach((p) => p.refresh()));
 }
 
 boot();
