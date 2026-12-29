@@ -310,11 +310,18 @@ export class Agate {
 
   private measure() {
     const b = this.el?.getBoundingClientRect();
+    if (b && b.width) {
+      this.eye = { x: b.left + b.width / 2, y: b.top + b.height / 2, r: b.width / 2 };
+      return;
+    }
+    // no eye on this layout: the stone peeks in at the top corner and scrolls away with the text
+    const scrolled = this.el?.closest('[data-screen]')?.scrollTop ?? 0;
+    const W = innerWidth;
+    const H = innerHeight;
     this.eye =
-      b && b.width
-        ? { x: b.left + b.width / 2, y: b.top + b.height / 2, r: b.width / 2 }
-        : // no eye on this layout: the stone peeks in at the top corner and scrolls away with the text
-          { x: innerWidth * 1.08, y: innerHeight * 0.06 - (this.el?.closest('[data-screen]')?.scrollTop ?? 0), r: Math.min(innerWidth, innerHeight) * 0.2 };
+      W <= 640 || H <= 500
+        ? { x: W * 1.03, y: -scrolled, r: Math.min(W, H) * 0.13 } // phones: smaller, so it stays off the text
+        : { x: W * 1.08, y: H * 0.06 - scrolled, r: Math.min(W, H) * 0.2 };
   }
 
   private current(now: number): Eye {

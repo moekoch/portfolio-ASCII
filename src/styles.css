@@ -280,7 +280,7 @@ kbd {
 .hud[hidden] { display: none; }
 .hud kbd + kbd { margin-left: -0.1em; }
 .hud > kbd:nth-of-type(3), .hud__jump { margin-left: 0.8em; }
-@media (hover: none), (max-width: 860px) { .hud { display: none; } }
+@media (hover: none), (max-width: 860px), (max-width: 1000px) and (max-height: 500px) { .hud { display: none; } }
 
 /* always within reach: pause motion, switch single-key shortcuts off */
 .settings { position: fixed; right: 1.2rem; bottom: 1rem; z-index: 30; display: flex; gap: 0.5rem; }
@@ -288,7 +288,7 @@ kbd {
 .settings button:hover { background: var(--amber); color: var(--night); }
 .no-js .settings { display: none; }
 .no-shortcuts .hud__jump { display: none; }
-@media (hover: none), (max-width: 860px) { 
+@media (hover: none), (max-width: 860px), (max-width: 1000px) and (max-height: 500px) {
   [data-shortcuts] { display: none; }
   .settings { right: 0.7rem; bottom: 0.7rem; }
   /* a small pause or play mark, so it doesn't cover the text; the words stay for screen readers */
@@ -500,6 +500,9 @@ kbd {
 .viewer__bar button { min-height: 2.75rem; padding: 0 1rem; border: 0; background: none; color: inherit; font: 600 1rem/1 var(--sans); cursor: pointer; }
 .viewer__bar button:hover { color: var(--amber); }
 
+/* only the phone layout uses these */
+.pbar, .more, .opener, .dialogue__step, .drawer:not([open]) { display: none; }
+
 /* ─────────────────────────── contact ─────────────────────────── */
 .contact { display: grid; grid-template-columns: minmax(0, 1fr) 32vw; gap: 2rem 11vw; align-items: center; }
 .contact__eye { width: 33vw; }
@@ -526,7 +529,8 @@ kbd {
   .jobs, .skills { grid-template-columns: minmax(0, 1fr); }
 }
 
-@media (max-width: 860px) {
+/* tablets and narrow windows; phones have a layout of their own in phone.css */
+@media (min-width: 641px) and (max-width: 860px) and (min-height: 500.02px) {
   :root { --bar: 3.2rem; }
   html { font-size: 16px; }
   .js .home { height: auto; min-height: 100dvh; }

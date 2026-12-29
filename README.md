@@ -15,6 +15,7 @@ npm run build    # static site in dist/
 
 - `index.html`: all of the content. Edit copy here.
 - `src/styles.css`: palette tokens at the top, then one block per screen.
+- `src/phone.css`: the phone layout, upright and sideways. Most sections fit one screen with longer text behind a tap; Experience and About scroll.
 - `src/agate.ts`: the stone backdrop, a shader whose bands wrap each screen's `[data-eye]`. `SLICES` sets the colors for each screen.
 - `src/ascii.ts`: the ASCII specimens (orchid, salamander, shell, DNA, donut, gamepad) and the canvas renderer.
 - `src/main.ts`: menu, keyboard controls, routing and screen transitions.

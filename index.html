@@ -20,6 +20,7 @@
     </script>
     <!-- linked here, not imported from main.ts, so the page never paints unstyled -->
     <link rel="stylesheet" href="/src/styles.css" />
+    <link rel="stylesheet" href="/src/phone.css" />
     <script type="module" src="/src/main.ts"></script>
   </head>
   <body>
@@ -39,6 +40,13 @@
         <li><a href="#contact" data-route="contact">Contact</a></li>
       </ol>
       <kbd aria-hidden="true">→</kbd>
+    </nav>
+
+    <!-- phones only: one bar at the bottom instead of the section bar -->
+    <nav class="pbar" aria-label="Section navigation" data-pbar hidden>
+      <a href="#" data-step-section="-1"><i aria-hidden="true">‹</i><span></span></a>
+      <a class="pbar__menu" href="#" data-route="home">Menu</a>
+      <a href="#" data-step-section="1"><span></span><i aria-hidden="true">›</i></a>
     </nav>
     <main>
     <!-- ───────────────────────── HOME / MAIN MENU ───────────────────────── -->
@@ -67,6 +75,7 @@
             research assistant working on snail genome assembly.
           </p>
           <span class="dialogue__next" aria-hidden="true">▼</span>
+          <button class="dialogue__step" type="button" aria-label="Next line"></button>
         </div>
       </div>
 
@@ -133,9 +142,10 @@
                 <div><dt>Build</dt><dd>I revived the Expo codebase, led a five-person team, and owned builds, versioning, and releases.</dd></div>
                 <div><dt>Impact</dt><dd>Shipped through TestFlight within one academic year. The research team now uses it to track patient outcomes across the trial.</dd></div>
               </dl>
+              <button class="button more" type="button" data-more-of=".case">Details</button>
               <ul class="tags"><li>React Native</li><li>Expo</li><li>iOS</li><li>TestFlight</li></ul>
               <p class="case__foot"><span class="case__repo case__repo--none">Private repository, owned by the organization</span></p>
-              <img class="case__shot" src="/shots/landing-place.webp?v=3" alt="Screenshot of the Landing Place app home screen with a mood check-in" width="540" height="808" loading="lazy" decoding="async" />
+              <img class="case__shot case__shot--phone" src="/shots/landing-place.webp?v=3" alt="Screenshot of the Landing Place app home screen with a mood check-in" width="540" height="808" loading="lazy" decoding="async" />
             </div>
 
             <div class="case" id="case-1" role="tabpanel" aria-labelledby="tab-1" data-panel>
@@ -149,6 +159,7 @@
                 <div><dt>Build</dt><dd>I'm cleaning specimen datasets and identification records, then testing CNN classification against nearest-neighbor methods.</dd></div>
                 <div><dt>Impact</dt><dd>The comparison is run on real biological data rather than a benchmark set, so the result says which approach a biologist could actually use.</dd></div>
               </dl>
+              <button class="button more" type="button" data-more-of=".case">Details</button>
               <ul class="tags"><li>Python</li><li>CNN</li><li>k-NN</li><li>Data cleaning</li></ul>
               <p class="case__foot"><a class="button" href="https://github.com/moekoch/Salamander-ID-System" rel="noopener">Open the repository</a></p>
               <img class="case__shot" src="/shots/salamander-id.webp?v=3" alt="Screenshot of the Salamander Match Finder form and capture statistics" width="656" height="626" loading="lazy" decoding="async" />
@@ -165,6 +176,7 @@
                 <div><dt>Build</dt><dd>A women's health web app with cycle tracking, symptom logging, data visualizations, and AI-powered insights, built with JavaScript, EJS, and Supabase.</dd></div>
                 <div><dt>Impact</dt><dd>A working app finished inside the hackathon, judged first in Open Innovation in April 2026.</dd></div>
               </dl>
+              <button class="button more" type="button" data-more-of=".case">Details</button>
               <ul class="tags"><li>JavaScript</li><li>EJS</li><li>Supabase</li><li>API</li></ul>
               <p class="case__foot"><a class="button" href="https://github.com/moekoch/RedScare" rel="noopener">Open the repository</a></p>
               <img class="case__shot" src="/shots/redscare.webp?v=3" alt="Screenshot of the RedScare cycle calendar wheel" width="1010" height="863" loading="lazy" decoding="async" />
@@ -178,9 +190,10 @@
               <p class="case__why">It is research software: it supports work on snail species not previously reported in the U.S.</p>
               <dl>
                 <div><dt>Problem</dt><dd>Illumina and PacBio HiFi reads for four mystery snail species have to become assembled genomes before any population genetics can be done.</dd></div>
-                <div><dt>Build</dt><dd>I'm building the pipeline that takes the lab's sequencing reads toward genome assembly, for the Biology Department at Penn State Behrend.</dd></div>
+                <div><dt>Build</dt><dd>I'm using and developing a forked version of Pyro to take the lab's sequencing reads toward genome assembly, for the Biology Department at Penn State Behrend.</dd></div>
                 <div><dt>Impact</dt><dd>In progress. It feeds genome assembly for four species, two of them new records for the United States.</dd></div>
               </dl>
+              <button class="button more" type="button" data-more-of=".case">Details</button>
               <ul class="tags"><li>Illumina</li><li>PacBio HiFi</li><li>Genome assembly</li><li>Bioinformatics</li></ul>
               <p class="case__foot"><a class="button" href="https://github.com/moekoch/pyro" rel="noopener">Open the repository</a></p>
             </div>
@@ -212,11 +225,12 @@
               <div><dt>Dates</dt><dd>Dec 2026 – Present</dd></div>
             </dl>
             <div class="sheet__notes">
-              <p>Asian mystery snails are large freshwater snails introduced to the Great Lakes region in the 20th century. Our lab studies their population genetics. Two species, the Chinese and Japanese mystery snails, were already on record in Pennsylvania. The lab has since found genetic evidence of two more that had never been reported in the U.S.</p>
-              <p>Those two look just like Chinese mystery snails, which suggests a cryptic species complex: separate species that can't be told apart by eye. Assembled genomes will give the lab a better way to identify them.</p>
-              <p>I support genome assembly for all four species, using Illumina short reads and PacBio HiFi long reads. Some species have a published reference genome to align to, while others may have to be assembled de novo, or from scratch. For that work I'm using and developing a forked version of Pyro.</p>
-              <p>I joined in December 2026 and am learning the wider toolkit as I go: fastp and FastQC to clean and check reads, Bowtie2 and SAMtools to align them, and QUAST and BUSCO to judge the finished assembly. My supervisor is Adam Simpson, Ph.D.</p>
+              <p>Asian mystery snails are large freshwater snails introduced to the Great Lakes region in the 20th century. Behrend's biology department studies their population genetics. <span class="rest">Two species, the Chinese and Japanese mystery snails, were already on record in Pennsylvania. The lab has since found genetic evidence of two more that had never been reported in the U.S.</span></p>
+              <p>Those two look just like Chinese mystery snails, which may suggest a cryptic species complex: separate species that can't be told apart by eye. Assembled genomes will give the lab a better way to identify them.</p>
+              <p>I support genome assembly for all four species, using Illumina short reads and PacBio HiFi long reads. Some species have a published reference genome to align to, while others may have to be assembled de novo. For that work I'm using and developing a forked version of Pyro.</p>
+              <p>I joined in December 2026 to contribute during my final undergrad semester, and am learning the wider toolkit as I go: fastp and FastQC to clean and check reads, Bowtie2 and SAMtools to align them, and QUAST and BUSCO to judge the finished assembly. My supervisor is Adam Simpson, Ph.D.</p>
             </div>
+            <button class="button more" type="button" data-more-of=".sheet">Full notes</button>
           </article>
 
           <ul class="counts" data-in>
@@ -440,6 +454,12 @@
         <button type="button" data-viewer-step="1">Next</button>
         <button type="button" data-viewer-close>Close</button>
       </div>
+    </dialog>
+
+    <!-- phones only: the longer text for one item, copied in from the page when it opens -->
+    <dialog class="drawer" data-drawer aria-label="Details">
+      <div class="drawer__body" data-drawer-body tabindex="-1"></div>
+      <div class="drawer__bar"><button type="button" data-drawer-close>Close</button></div>
     </dialog>
 
     <div class="settings">

@@ -22,12 +22,15 @@ const remember = (key: string, value: string) => {
 };
 let calm = saved('motion') ? saved('motion') === 'off' : matchMedia('(prefers-reduced-motion: reduce)').matches;
 let shortcuts = saved('shortcuts') !== 'off';
+/** same test as the one around everything in phone.css */
+const phone = matchMedia('(max-width: 640px), (max-width: 1000px) and (max-height: 500px)');
 const $ = <T extends HTMLElement>(sel: string, root: ParentNode = document) => root.querySelector<T>(sel)!;
 const $$ = <T extends HTMLElement>(sel: string, root: ParentNode = document) => [...root.querySelectorAll<T>(sel)];
 
 const root = document.documentElement;
 const screens = new Map<Route, HTMLElement>($$('[data-screen]').map((el) => [el.dataset.screen as Route, el]));
 const sbar = $('[data-sbar]');
+const pbar = $('[data-pbar]');
 const hud = $('[data-hud]');
 const wipeBars = $$('[data-wipe] span');
 const menu = $('[data-menu]');
@@ -126,6 +129,19 @@ const routeFromHash = (): Route => {
   return SECTIONS.includes(h) ? h : 'home';
 };
 
+const title = (s: Section) => s[0].toUpperCase() + s.slice(1);
+
+/** point the phone bar's arrows at the sections on either side */
+function aimSteps(here: Section) {
+  $$<HTMLAnchorElement>('[data-step-section]', pbar).forEach((a) => {
+    const n = SECTIONS.length;
+    const next = SECTIONS[(SECTIONS.indexOf(here) + Number(a.dataset.stepSection) + n) % n];
+    a.dataset.route = next;
+    a.href = `#${next}`;
+    $('span', a).textContent = title(next);
+  });
+}
+
 function swap(to: Route, from: Route) {
   screens.forEach((el, r) => {
     const on = r === to;
@@ -147,9 +163,11 @@ function swap(to: Route, from: Route) {
     a.dataset.route === to ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'),
   );
   sbar.querySelector('[aria-current]')?.scrollIntoView({ inline: 'center', block: 'nearest' });
+  pbar.hidden = to === 'home';
+  if (to !== 'home') aimSteps(to);
   hud.hidden = to !== 'home';
   document.title =
-    to === 'home' ? 'Morgan Koch — computer science, computational biology' : `${to[0].toUpperCase()}${to.slice(1)} — Morgan Koch`;
+    to === 'home' ? 'Morgan Koch — computer science, computational biology' : `${title(to)} — Morgan Koch`;
 
   if (to === 'home') {
     const back = SECTIONS.indexOf(from as Section);
@@ -271,6 +289,59 @@ $('[data-viewer-close]').addEventListener('click', () => viewer.close());
 viewer.addEventListener('click', (e) => e.target === viewer && viewer.close());
 addEventListener('popstate', () => viewer.close());
 
+/* ───────────── phones: details behind a tap ───────────── */
+
+const drawer = $<HTMLDialogElement>('[data-drawer]');
+const drawerBody = $('[data-drawer-body]');
+
+/** show a copy of one piece of the page; phone.css trims only the original */
+function openDrawer(source: HTMLElement) {
+  const copy = source.cloneNode(true) as HTMLElement;
+  // the copy is only for reading, so nothing in it may clash with the page
+  for (const n of [copy, ...$$('*', copy)]) {
+    for (const k of ['id', 'role', 'tabindex', 'aria-labelledby', 'data-in', 'data-panel']) n.removeAttribute(k);
+  }
+  drawerBody.replaceChildren(copy);
+  drawer.setAttribute('aria-label', $('h2, h3', source).textContent!);
+  // its own history entry, so the phone's Back button closes it
+  history.pushState({ drawer: true }, '');
+  drawer.showModal();
+  drawerBody.scrollTop = 0;
+  drawerBody.focus({ preventScroll: true });
+}
+drawer.addEventListener('close', () => history.state?.drawer && history.back());
+drawer.addEventListener('click', (e) => e.target === drawer && drawer.close());
+$('[data-drawer-close]').addEventListener('click', () => drawer.close());
+addEventListener('popstate', () => drawer.close());
+phone.addEventListener('change', () => !phone.matches && drawer.close());
+
+$$('[data-more-of]').forEach((b) => b.addEventListener('click', () => openDrawer(b.closest<HTMLElement>(b.dataset.moreOf!)!)));
+$$('.case__shot').forEach((img) => img.addEventListener('click', () => phone.matches && openDrawer(img.closest<HTMLElement>('.case')!)));
+
+/** a see-through button over a whole row, hidden off phones */
+function opener(row: HTMLElement, label: string, onTap: (b: HTMLButtonElement) => void) {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'opener';
+  b.setAttribute('aria-label', `${label}: ${$('h3', row).textContent}`);
+  b.addEventListener('click', () => onTap(b));
+  row.append(b);
+  return b;
+}
+
+const slots = $$('.slot');
+const slotButtons = slots.map((row) =>
+  opener(row, 'Where I used it', (b) => {
+    const open = b.getAttribute('aria-expanded') !== 'true';
+    slotButtons.forEach((other, i) => {
+      const on = open && other === b;
+      other.setAttribute('aria-expanded', String(on));
+      slots[i].classList.toggle('is-open', on);
+    });
+  }),
+);
+slotButtons.forEach((b) => b.setAttribute('aria-expanded', 'false'));
+
 /* ───────────── keyboard ───────────── */
 
 addEventListener('keydown', (e) => {
@@ -281,6 +352,7 @@ addEventListener('keydown', (e) => {
     else if (e.key === 'ArrowLeft') showDrawing(drawing - 1);
     return;
   }
+  if (drawer.open) return;
   const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
   const onControl = (e.target as Element).closest?.('a, button') != null;
 
@@ -341,35 +413,68 @@ shortcutButton.addEventListener('click', () => {
 
 /* ───────────── small touches ───────────── */
 
+/** types the intro out; phones get it a sentence at a time, and a tap brings the next */
 function typewriter(el: HTMLElement) {
   const full = el.textContent!.replace(/\s+/g, ' ').trim();
-  if (calm) return;
-  const ghost = document.createElement('span');
-  ghost.className = 'tw__ghost';
-  ghost.textContent = full;
+  const box = el.closest<HTMLElement>('[data-dialogue]')!;
   const live = document.createElement('span');
   live.className = 'tw__live';
   live.setAttribute('aria-hidden', 'true');
-  el.replaceChildren(ghost, live);
-
-  const box = el.closest<HTMLElement>('[data-dialogue]')!;
-  let n = 0;
+  let pages: string[] = [];
+  let page = 0;
+  let wait = 0;
   let timer = 0;
-  const finish = () => {
-    clearInterval(timer);
+
+  const stop = () => {
     clearTimeout(wait);
-    live.textContent = full;
+    clearInterval(timer);
+  };
+  const finish = () => {
+    stop();
+    live.textContent = pages[page];
     box.classList.add('is-done');
   };
-  const begin = () => {
-    timer = window.setInterval(() => {
-      n += 2;
-      live.textContent = full.slice(0, n);
-      if (n >= full.length) finish();
-    }, 26);
+  const type = (delay: number) => {
+    stop();
+    box.dataset.page = `${page + 1}/${pages.length}`;
+    if (calm) return finish();
+    box.classList.remove('is-done');
+    live.textContent = '';
+    let n = 0;
+    wait = window.setTimeout(() => {
+      timer = window.setInterval(() => {
+        n += 2;
+        live.textContent = pages[page].slice(0, n);
+        if (n >= pages[page].length) finish();
+      }, 26);
+    }, delay);
   };
-  const wait = window.setTimeout(begin, 650);
-  box.addEventListener('click', finish, { once: true });
+  // every sentence stays in the page unseen: it holds the box's size and is what screen readers read
+  const lay = () => {
+    pages = phone.matches ? full.match(/[^.]+\./g)!.map((s) => s.trim()) : [full];
+    page = 0;
+    const ghosts = pages.map((text) => {
+      const ghost = document.createElement('span');
+      ghost.className = 'tw__ghost';
+      ghost.textContent = `${text} `;
+      return ghost;
+    });
+    el.replaceChildren(...ghosts, live);
+  };
+
+  box.addEventListener('click', () => {
+    if (!box.classList.contains('is-done')) return finish();
+    if (pages.length < 2) return;
+    page = (page + 1) % pages.length;
+    type(0);
+  });
+  phone.addEventListener('change', () => {
+    lay();
+    type(0);
+    finish();
+  });
+  lay();
+  type(650);
 }
 
 function dateChip() {
